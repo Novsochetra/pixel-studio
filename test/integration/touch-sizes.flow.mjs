@@ -92,7 +92,7 @@ await page
   .getByRole('button', { name: /Cut into parts/ })
   .click();
 await page.waitForTimeout(600);
-await page.locator('.sheet .btn.primary').click();
+await page.locator('.pose-bar .btn.primary').click();
 await page.waitForTimeout(800);
 await page.getByRole('button', { name: 'Fit', exact: true }).click();
 await page.waitForTimeout(400);

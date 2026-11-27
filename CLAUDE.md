@@ -287,9 +287,14 @@ imports `io/`, or `clean/` or `art/` import anything outside themselves.
 - What undo cannot bring back (a project, a folder, a saved version, a preset) asks before it
   goes, the same way everywhere: where the thing stood, a question with Delete and Keep
   (`askDelete` in `src/ui/ask-delete.js`; a project's card asks the same). What undo can bring
-  back does not ask. A window holding work that is no step yet (the cut window's corrections)
-  asks the same way before it closes (`mayClose` in `openSheet`), and takes its own changes
-  back while it is open (`cut-steps.js`, `cut-undo.js`): the editor's undo waits behind a window.
+  back does not ask. A window holding work that is no step yet asks the same way before it
+  closes (`mayClose` in `openSheet`): the editor's undo waits behind a window.
+- A view is cut into parts on the canvas itself (`state.cut`, `body/cut-mode.js`), where the art
+  is large and zooms: the editor's Wand, Lasso and Select pick its pixels (`cut-press.js`), the
+  bar over the canvas gives them to a part, and the parts stand in the Layers panel. Nothing in
+  it is a step of the editor's until the cut is made: while it is open, undo takes back its own
+  changes (`stepCut`, `cut-steps.js`), the keys and the frames that would change the art wait,
+  and giving it up on changes asks first, in its bar.
 - One of the project's named things taken off in a window (a part, an outfit) is a step
   (`takeOff` in `src/ui/put-back.js`), and the window offers it back itself (`putBackRow`);
   removed with the keys, they go to that row (`keysToPutBack`). Its name changed is a step too

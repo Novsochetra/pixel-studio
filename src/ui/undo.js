@@ -2,6 +2,7 @@ import { changedLayers } from '../editor/snapshots.js';
 import { goToSettled, settleAt } from './actions.js';
 import { toast } from './dom.js';
 import { swapProject } from './session.js';
+import { stepCut } from './body/cut-mode.js';
 import { allLayers, frameAt } from '../model/project.js';
 
 // frames, layers or animations put back, or made again
@@ -141,6 +142,12 @@ export function undo(app) {
     return;
   }
 
+  if (app.store.state.cut) {
+    stepCut(app, true);
+
+    return;
+  }
+
   const step = app.history.undo(app.store.state.project);
   app.store.together(() => afterHistory(app, step, true));
   tellStep(step, 'Undone');
@@ -148,6 +155,12 @@ export function undo(app) {
 
 export function redo(app) {
   if (midDrag(app)) {
+    return;
+  }
+
+  if (app.store.state.cut) {
+    stepCut(app, false);
+
     return;
   }
 

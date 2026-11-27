@@ -15,6 +15,7 @@ import { saveOnLeaving } from './save-on-leaving.js';
 import { bindFieldKeys } from './field-keys.js';
 import { keepFocus } from './keep-focus.js';
 import { keepFloatingPainted } from './floating-kept.js';
+import { keepCutFitting } from './body/cut-mode.js';
 
 function drawChanged(draw, patch) {
   const keys = Object.keys(patch);
@@ -45,6 +46,7 @@ export function mountApp(app) {
 
   app.store.subscribe((_, patch) => {
     keepFocus(page, () => drawChanged(draw, patch));
+    keepCutFitting(app);
 
     // another project's canvas has its own size: it opens fitted, not at the last one's zoom
     if (app.store.state.project.id !== shownProject) {

@@ -5,52 +5,51 @@ import { bounds } from '../../model/sprite.js';
 import { cutIntoParts, leftOver } from '../../model/body/cut.js';
 import { applyCut, bodyKey, leftoverLayer } from '../../model/body/body.js';
 import { corrected } from './cut-leave.js';
+import { leaveCut } from './cut-mode.js';
 
 // what was made, and where the pixels no part holds went: unsaid, a part removed from a cut
 // looked simply deleted
-function cutSaid(job, { parts, frames, left }) {
-  const { state } = job.app.store;
+function cutSaid(state, { parts, frames, left }) {
+  const { cut } = state;
   const frame = frameAt(state.project, state.at);
-  const made = `${job.recut ? 'The cut now has' : 'Cut into'} ${parts} parts${frames > 1 ? `, in ${frames} frames` : ''}.`;
+  const made = `${cut.recut ? 'The cut now has' : 'Cut into'} ${parts} parts${frames > 1 ? `, in ${frames} frames` : ''}.`;
 
-  return job.recut && left
+  return cut.recut && left
     ? `${made} What no part holds is back on ${leftoverLayer(frame)?.name ?? 'the art'}, in every frame it was in.`
     : `${made} Drag a part to pose it; its handle turns it.`;
 }
 
-export function makeCut(job) {
-  const { app } = job;
-
-  job.done = true;
+export function makeCut(app) {
+  const { cut } = app.store.state;
 
   // a cut looked at and left as it was is no step, and nothing to tell of
-  if (job.recut && !corrected(job)) {
-    job.close();
+  if (cut.recut && !corrected(cut)) {
+    leaveCut(app);
 
     return;
   }
 
-  const parts = job.plan.parts.map(({ id, name, parent, pivot }) => ({ id, name, parent, pivot }));
-  const rig = cutIntoParts(job.source, job.plan.owners, parts);
-  const leftover = leftOver(job.source, job.plan.owners);
-  let frames = 0;
+  const parts = cut.plan.parts.map(({ id, name, parent, pivot }) => ({ id, name, parent, pivot }));
+  const rig = cutIntoParts(cut.source, cut.plan.owners, parts);
+  const leftover = leftOver(cut.source, cut.plan.owners);
+  const said = { parts: rig.pieces.length, frames: 0, left: Boolean(bounds(leftover)) };
 
   app.store.together(() => {
-    restructure(app, job.recut ? 'Edit the cut' : 'Cut into parts', (draft) => {
+    restructure(app, cut.recut ? 'Edit the cut' : 'Cut into parts', (draft) => {
       const animation = currentAnimation(draft);
-      const cutOf = { direction: job.direction, frame: job.frame, rig, source: job.source };
+      const cutOf = { direction: cut.direction, frame: cut.frame, rig, source: cut.source };
 
-      frames = applyCut(draft.project, animation, {
+      said.frames = applyCut(draft.project, animation, {
         ...cutOf,
-        layerKey: job.layer?.key,
-        art: job.layer?.sprite,
+        layerKey: cut.layer?.key,
+        art: cut.layer?.sprite,
         leftover,
       });
 
       return { layer: bodyKey(animation) };
     });
-    app.store.set({ tool: 'pose', piece: null });
+    toast(cutSaid(app.store.state, said));
+    leaveCut(app);
+    app.store.set({ piece: null });
   });
-  job.close();
-  toast(cutSaid(job, { parts: rig.pieces.length, frames, left: Boolean(bounds(leftover)) }));
 }

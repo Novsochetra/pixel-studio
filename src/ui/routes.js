@@ -12,6 +12,7 @@ export const ROUTES = {
     'installable',
     'layout',
     'clipboard',
+    'cut',
   ],
   rail: ['tool', 'symmetry', 'project', 'layout', 'colourPick'],
   dock: ['panel', 'layout', 'color', 'colourPick', 'project'],
@@ -50,6 +51,7 @@ export const ROUTES = {
     'layout',
     'lassoMode',
     'panel',
+    'cut',
   ],
   tools: ['tool', 'project'],
   layers: [
@@ -62,6 +64,7 @@ export const ROUTES = {
     'frames',
     'animations',
     'layout',
+    'cut',
   ],
   colours: [
     'color',
@@ -78,6 +81,7 @@ export const ROUTES = {
     'frames',
     'layers',
     'animations',
+    'cutting',
   ],
   drawing: [
     'brush',
@@ -95,8 +99,19 @@ export const ROUTES = {
     'frames',
     'layers',
     'animations',
+    'cutting',
   ],
-  guides: ['guides', 'pixels', 'showGuides', 'project', 'at', 'frames', 'layers', 'animations'],
-  outline: ['outline', 'pixels', 'at', 'project', 'layers', 'panel', 'layout'],
+  guides: [
+    'guides',
+    'pixels',
+    'showGuides',
+    'project',
+    'at',
+    'frames',
+    'layers',
+    'animations',
+    'cutting',
+  ],
+  outline: ['outline', 'pixels', 'at', 'project', 'layers', 'panel', 'layout', 'cutting'],
   status: ['cursor', 'at', 'zoom', 'pixels', 'project', 'tool'],
 };

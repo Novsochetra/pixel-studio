@@ -1,6 +1,6 @@
 import { icon, node } from '../dom.js';
 import { openMenu } from '../menu.js';
-import { openCutSheet } from './cut-sheet.js';
+import { startCut } from './cut-mode.js';
 import { drawOn, resetPose, setPart, turnIntoPixels } from './pose-actions.js';
 
 function poseEntries(app, picked) {
@@ -17,7 +17,7 @@ function poseEntries(app, picked) {
     ['Reset pose', () => resetPose(app)],
     ['Turn into pixels', () => turnIntoPixels(app)],
     null,
-    ['Edit the cut…', () => openCutSheet(app)],
+    ['Edit the cut…', () => startCut(app)],
   ];
 }
 

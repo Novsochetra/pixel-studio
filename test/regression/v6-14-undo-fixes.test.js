@@ -11,7 +11,6 @@ import { cutCharacter } from '../unit/body-helpers.js';
 import { BODY_PARTS } from '../../src/model/kinds.js';
 import { guessOwners } from '../../src/model/body/guess.js';
 import { cutIntoParts, leftOver } from '../../src/model/body/cut.js';
-import { viewBox } from '../../src/ui/body/cut-view.js';
 import { isPose } from '../../src/model/reference.js';
 import { cleanAtViewScale, scaleOf, scalesAfter } from '../../src/ui/import/view-scale.js';
 
@@ -116,24 +115,6 @@ test('a guide line stays on the canvas when the canvas is made smaller', () => {
   const smaller = withCanvasSize(project, { width: 16, height: 16 }, { x: 0.5, y: 0 });
 
   assert.equal(smaller.guides[0].row, 15);
-});
-
-// the art in the cut window was drawn for a desk's room and squeezed into a phone's by the
-// stylesheet: squashed, with the brush painting beside the finger
-test('the art to cut is sized for the window it is in, not shrunk after', () => {
-  const art = createSprite(160, 160);
-
-  for (let y = 30; y < 130; y++) {
-    setPixel(art, 80, y, GREEN);
-  }
-
-  const phone = viewBox(art, { innerWidth: 390, innerHeight: 664 });
-  const small = viewBox(art, { innerWidth: 320, innerHeight: 568 });
-  const desk = viewBox(art, { innerWidth: 1440, innerHeight: 900 });
-
-  assert.ok(phone.height * phone.scale <= 664 * 0.34, 'a phone leaves the parts their share');
-  assert.ok(small.scale >= 1 && small.height * small.scale <= 568 * 0.34);
-  assert.equal(desk.scale, 3);
 });
 
 // With three pixels sketched in the reference view, a picture cleaned into another view was

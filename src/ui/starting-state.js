@@ -28,6 +28,8 @@ const NOTHING_HELD = {
   pickedLayers: [],
   selection: null,
   piece: null,
+  cut: null,
+  cutting: false,
   lassoLoop: null,
   highlight: null,
 };

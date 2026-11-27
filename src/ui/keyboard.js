@@ -7,6 +7,7 @@ import { handleSelectionKey } from './selection-keys.js';
 import { openShortcuts } from './shortcuts.js';
 import { resizeBrush } from '../editor/brush.js';
 import { handlePoseKey } from './body/pose-keys.js';
+import { passesCutKey } from './body/cut-keys.js';
 import { handleAnimationKey } from './animation-keys.js';
 
 // inputs that take no text: after one is used, the tool keys and undo still work
@@ -99,11 +100,14 @@ function plainKey(app, event, key) {
 const takesDragBack = (app, key) =>
   key === 'escape' && Boolean(app.dragging) && Boolean(app.cancelDrag?.());
 
+const keptByCut = (app, event, key) =>
+  Boolean(app.store.state.cut) && !passesCutKey(app, event, key);
+
 function onKey(app, event) {
   const command = event.metaKey || event.ctrlKey;
   const key = event.key.toLowerCase();
 
-  if (takesDragBack(app, key) || handlePoseKey(app, event, key)) {
+  if (takesDragBack(app, key) || keptByCut(app, event, key) || handlePoseKey(app, event, key)) {
     return;
   }
 

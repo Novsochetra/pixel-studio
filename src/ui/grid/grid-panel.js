@@ -61,6 +61,14 @@ function saysHowToStop(app) {
   }
 }
 
+// The frames wait while cutting: the cut is of the frame it was started in. A phone's row of
+// panels stands in the frames' sheet, and still opens the parts.
+function waitWhileCutting(el, state) {
+  for (const child of el.children) {
+    child.inert = Boolean(state.cut) && !child.matches('.panel-grab');
+  }
+}
+
 export function mountGridPanel(app, { isShown, onPlayFrame }) {
   const el = node('section.grid-panel', { 'aria-label': 'Animation' });
   let shownPlaying = false;
@@ -92,6 +100,7 @@ export function mountGridPanel(app, { isShown, onPlayFrame }) {
         gridBar(app, { playing: shownPlaying, onPlay: app.togglePlay }),
         gridOpen ? gridBody(app, { all, playFrame: app.playback?.frame ?? null }) : null,
       );
+      waitWhileCutting(el, app.store.state);
       showOpenTab(el);
       keepGridPlace(el, place, editing !== shownAt);
       shownAt = editing;

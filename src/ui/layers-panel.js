@@ -8,6 +8,7 @@ import { pictureStrength } from './trace-picture.js';
 import { bindFrameDrag } from './frame-drag.js';
 import { arrowsMoveArt } from './selection-keys.js';
 import { forHands, hasKeyboard, keyNames } from './platform-keys.js';
+import { renderCutParts } from './body/cut-parts-panel.js';
 import { listGroup, switchRow } from './list-group.js';
 
 const ONE_LAYER_HINT = 'Add a layer for hair or a sword, to draw it without touching the rest.';
@@ -132,6 +133,12 @@ const forSeveral = (app, picked) => [
 
 export function renderLayersPanel(el, app) {
   const { state } = app.store;
+
+  if (state.cut) {
+    renderCutParts(el, app);
+
+    return;
+  }
 
   // a layer name being typed is never drawn over
   if (el.querySelector('.layer-rename')) {

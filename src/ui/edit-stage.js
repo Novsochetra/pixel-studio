@@ -53,6 +53,7 @@ const GRID_KEYS = [
   // a phone's frames are drawn while their sheet is shut, with no width to scroll the open
   // tab into sight by: they are drawn again as the sheet opens
   'panel',
+  'cutting',
 ];
 
 const showsInGrid = (patch) => {

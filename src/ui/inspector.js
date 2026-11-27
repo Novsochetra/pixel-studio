@@ -127,6 +127,9 @@ export function mountInspector(app) {
   // each panel draws its own title: here it is told that it folds, and whether it is open
   const drawn = (name) => () => {
     panels[name](sections[name], app);
+    // while cutting, the parts take the Layers panel's place and the panel is theirs: what
+    // would change the art being cut waits, and the list stands at the top, in reach
+    sections[name].hidden = Boolean(app.store.state.cut) && !['layers', 'tools'].includes(name);
 
     const title = sections[name].querySelector(':scope > h2');
 

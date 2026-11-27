@@ -39,19 +39,6 @@ export function planFromRig(rig, canvas) {
   };
 }
 
-// a square brush of `size` art pixels gives the art under it to part `index` (-1: to none)
-export function paintOwners(plan, { source, point, size, index }) {
-  const start = [point[0] - Math.floor((size - 1) / 2), point[1] - Math.floor((size - 1) / 2)];
-
-  for (let y = start[1]; y < start[1] + size; y++) {
-    for (let x = start[0]; x < start[0] + size; x++) {
-      if (getPixel(source, x, y) !== CLEAR) {
-        plan.owners[y * source.width + x] = index;
-      }
-    }
-  }
-}
-
 export function partSizes(plan) {
   const sizes = plan.parts.map(() => 0);
 

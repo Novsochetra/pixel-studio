@@ -10,6 +10,7 @@ import { brushPixels } from '../editor/paint.js';
 import { paintAllViews, playsAllViews } from './play-all-views.js';
 import { drawsOnPart } from './body/part-draw.js';
 import { drawPartOutline, drawPoseMarks } from './body/pose-marks.js';
+import { paintCutArt, paintCutMarks } from './body/cut-paint.js';
 import { frameAt } from '../model/project.js';
 import { compositeFrame } from '../model/composite.js';
 import { applyMapping } from '../palette/palette.js';
@@ -165,6 +166,14 @@ export function paint(canvas, app) {
   const { context, ratio } = sizeCanvas(canvas, width * scale, height * scale);
 
   drawChecker(context, { width: width * scale, height: height * scale }, scale * 2);
+  if (state.cut) {
+    paintCutArt(context, state.cut, scale);
+    paintHelpers(context, state, { scale, ratio });
+    paintCutMarks(context, state, scale);
+
+    return;
+  }
+
   paintArt(context, state, scale);
   paintHelpers(context, state, { scale, ratio });
   paintMarks(context, state, scale);

@@ -2,7 +2,8 @@ import { icon, node, replace } from '../dom.js';
 import { watchMore } from '../more-behind.js';
 import { pieceById } from '../../model/body/rig.js';
 import { viewName } from '../../model/kinds.js';
-import { openCutSheet } from './cut-sheet.js';
+import { startCut } from './cut-mode.js';
+import { cutBar } from './cut-bar.js';
 import { drawsOnPart } from './part-draw.js';
 import { poseMore } from './pose-more.js';
 import { poseHere, poseTarget, resetPose, turnIntoPixels } from './pose-actions.js';
@@ -12,7 +13,7 @@ const button = (label, onclick, title = label) =>
   node('button.btn.quiet', { onclick, title }, label);
 
 const cutButton = (app, label) =>
-  node('button.btn.quiet', { onclick: () => openCutSheet(app) }, icon('cut'), label);
+  node('button.btn.quiet', { onclick: () => startCut(app) }, icon('cut'), label);
 
 function drawingBar(app, target) {
   const picked = pieceById(target.rig, app.store.state.piece);
@@ -76,15 +77,20 @@ function uncutBar(app, state) {
   return doFirst(
     state,
     node('span', {}, `${viewName(state.project, state.at.direction)} is not cut into parts yet.`),
-    node('button.btn.primary', { onclick: () => openCutSheet(app) }, 'Cut into parts…'),
+    node('button.btn.primary', { onclick: () => startCut(app) }, 'Cut into parts…'),
   );
 }
 
-const showsBar = (state) => !state.selection && (state.tool === 'pose' || drawsOnPart(state));
+const showsBar = (state) =>
+  Boolean(state.cut) || (!state.selection && (state.tool === 'pose' || drawsOnPart(state)));
 
 // which bar is showing, and what it holds
 function barFor(app, state) {
   const target = poseTarget(state);
+
+  if (state.cut) {
+    return [state.cut.asking ? 'asking' : 'cut', cutBar(app)];
+  }
 
   if (state.tool !== 'pose') {
     return ['drawing', drawingBar(app, target)];

@@ -1,6 +1,7 @@
 import { node, icon } from './dom.js';
 import { redo, undo } from './undo.js';
 import { keyNames } from './platform-keys.js';
+import { cutWaiting } from './body/cut-mode.js';
 import { leastZoom, steppedZoom } from './navigate.js';
 
 const SAVE_TEXT = {
@@ -98,6 +99,16 @@ export function viewFilter(app) {
   );
 }
 
+function canStep(app, back) {
+  const { cut } = app.store.state;
+
+  if (cut) {
+    return cutWaiting(cut, back);
+  }
+
+  return back ? app.history.canUndo : app.history.canRedo;
+}
+
 export function undoRedo(app) {
   return node(
     'div.group',
@@ -107,7 +118,7 @@ export function undoRedo(app) {
       {
         title: keyNames('Undo (⌘Z)'),
         'aria-label': 'Undo',
-        disabled: !app.history.canUndo,
+        disabled: !canStep(app, true),
         onclick: () => undo(app),
       },
       icon('undo'),
@@ -117,7 +128,7 @@ export function undoRedo(app) {
       {
         title: keyNames('Redo (⇧⌘Z)'),
         'aria-label': 'Redo',
-        disabled: !app.history.canRedo,
+        disabled: !canStep(app, false),
         onclick: () => redo(app),
       },
       icon('redo'),

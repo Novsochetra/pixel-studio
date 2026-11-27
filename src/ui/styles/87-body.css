@@ -52,60 +52,17 @@
   display: none;
 }
 
-/* Cutting into parts: the art, painted by part, beside the list of parts. The art's column is
-   the room it is fitted to (cut-view.js): as wide as the art, the parts jumped sideways at
-   each zoom. */
-.cut-layout {
-  display: grid;
-  grid-template-columns: 456px minmax(300px, 1fr);
-  gap: 16px;
-  align-items: start;
+/* Cutting into parts: what is selected, in the bar over the canvas, and the parts, where the
+   layers stand. The inspector is narrow: a part takes two lines, its name and buttons, then
+   what it follows and its size, where on one line its name was cut short. */
+.cut-count {
+  color: var(--label-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.cut-art {
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  padding: 8px;
-  border-radius: var(--radius);
-  background: var(--well);
-}
-
-.cut-canvas {
-  max-width: 100%;
-  cursor: crosshair;
-  image-rendering: pixelated;
-  touch-action: none;
-}
-
-/* under the art, what the next stroke does, and Zoom to part beside it */
-.cut-under {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  max-width: 100%;
-  margin-top: 4px;
-}
-
-.cut-paints {
-  margin: 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cut-side {
-  display: grid;
-  gap: 10px;
-  min-width: 0;
-}
-
-.cut-brush {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.cut-give {
+  width: auto;
+  max-width: 12em;
 }
 
 .cut-parts {
@@ -118,16 +75,14 @@
   display: grid;
   gap: 2px;
   width: 100%;
-  max-height: min(480px, 60vh);
-  overflow-y: auto;
 }
 
 .cut-part {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1.2fr) 44px repeat(3, 28px);
+  grid-template-columns: 22px minmax(0, 1fr) repeat(3, 28px);
   align-items: center;
   gap: 4px;
-  padding: 3px 4px;
+  padding: 4px;
   border-radius: 8px;
 }
 
@@ -141,6 +96,11 @@
   height: 28px;
   padding-block: 0;
   padding-inline: 6px;
+}
+
+.cut-part select.input {
+  grid-row: 2;
+  grid-column: 2 / 4;
 }
 
 .cut-swatch {
@@ -159,6 +119,8 @@
 }
 
 .cut-size {
+  grid-row: 2;
+  grid-column: 4 / -1;
   color: var(--label-muted);
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -170,111 +132,7 @@
   padding: 0;
 }
 
-@media (max-width: 860px) {
-  .cut-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* on a phone a part takes two lines: its name and buttons, then what it follows */
-  .cut-part {
-    grid-template-columns: 22px minmax(0, 1fr) repeat(3, 32px);
-    padding-block: 6px;
-  }
-
-  .cut-part select.input {
-    grid-row: 2;
-    grid-column: 2 / -1;
-  }
-
-  .cut-size {
-    display: none;
-  }
-
-  /* The window is as tall as the screen and does not scroll: the art keeps its place at the
-     top, the tools and the parts scroll in what it leaves, and the buttons keep the foot. With
-     the whole window scrolling, the part being painted and its art were never both in sight. */
-  .cut-window:is(.sheet, .sheet-out) {
-    height: 100%;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    overflow: hidden;
-  }
-
-  .cut-layout {
-    grid-template-rows: auto minmax(0, 1fr);
-    align-items: stretch;
-    gap: 10px;
-    min-height: 0;
-  }
-
-  .cut-art {
-    padding: 6px;
-  }
-
-  /* One row that scrolls: on three rows, the smallest phones showed no part under the tools.
-     It keeps its height: a row that scrolls has none of its own to the column it stands in,
-     and was squeezed to nothing, its controls with it. */
-  .cut-brush {
-    flex: none;
-    flex-wrap: nowrap;
-    min-height: 44px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .cut-brush::-webkit-scrollbar {
-    display: none;
-  }
-
-  .cut-brush > * {
-    flex: none;
-  }
-
-  .cut-brush[data-more='true']::after {
-    content: '';
-    position: sticky;
-    right: 0;
-    flex: none;
-    align-self: stretch;
-    width: 24px;
-    margin-left: -32px;
-    background: linear-gradient(to right, transparent, var(--sheet) 85%);
-    pointer-events: none;
-  }
-
-  .cut-side {
-    align-content: start;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .cut-parts [role='list'] {
-    max-height: none;
-    overflow: visible;
-  }
-}
-
-/* A phone held wide has no height for the art above the parts: it stands beside them, and what
-   it paints and Zoom to part beside it, where under it they ran past its card. */
-@media (max-width: 860px) and (max-height: 499px) {
-  .cut-layout {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-  }
-
-  .cut-art {
-    grid-auto-flow: column;
-    align-content: center;
-  }
-
-  .cut-under {
-    flex-direction: column;
-    margin: 0 0 0 6px;
-  }
-
-  .cut-paints {
-    max-width: 6em;
-    white-space: normal;
-    text-align: center;
-  }
+/* what would change the art being cut waits until the cut is made or given up */
+.grid-panel > [inert] {
+  opacity: 0.45;
 }

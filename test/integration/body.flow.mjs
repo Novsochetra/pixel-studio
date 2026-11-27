@@ -1,5 +1,5 @@
 // Body parts: cutting a view into parts, posing them (moving, turning, keys), plain pixels and
-// back, the pose kept on the next visit, a new cut, and the cut sheet on a phone.
+// back, the pose kept on the next visit, a new cut, and the cut on a phone.
 import { openStudio } from './harness.mjs';
 import { openExample, showViews } from './studio.mjs';
 
@@ -43,63 +43,41 @@ check((await poseBar.textContent()).includes('not cut into parts'), 'the Pose to
 
 await poseBar.getByRole('button', { name: 'Cut into parts…' }).click();
 await page.waitForTimeout(300);
-check((await page.locator('.cut-part').count()) === 13, 'the cut sheet starts from 13 parts');
+check(
+  (await page.locator('.cut-part').count()) === 13,
+  'the cut starts on the canvas, from 13 parts',
+);
 check(
   (await page.locator('.cut-size', { hasText: 'empty' }).count()) === 0,
   'and its first guess gives each of them pixels',
 );
-await page.screenshot({ path: `${shots}/body-cut-sheet.png` });
-await page.getByRole('button', { name: 'Unpaint' }).click();
-const head = page.locator('.cut-part', { has: page.getByRole('button', { name: 'Paint Head' }) });
+await page.screenshot({ path: `${shots}/body-cut-canvas.png` });
+const head = page.locator('.cut-part', { has: page.getByRole('button', { name: 'Pick Head' }) });
 const headSize = await head.locator('.cut-size').textContent();
-const cutCanvas = await page.locator('.cut-canvas').boundingBox();
-await page.mouse.click(cutCanvas.x + cutCanvas.width / 2, cutCanvas.y + 40);
+
+await page.mouse.click(...(await over([80, 40])));
+await poseBar.getByRole('button', { name: 'Take off', exact: true }).click();
 await page.waitForTimeout(150);
 check(
   (await head.locator('.cut-size').textContent()) !== headSize,
-  'the brush unpaints pixels from a part',
+  'the wand and Take off take pixels off a part',
 );
-await page.getByRole('button', { name: 'Paint', exact: true }).click();
-await page.locator('.sheet').getByRole('button', { name: 'Lasso', exact: true }).click();
-await page.getByRole('button', { name: 'Paint Torso' }).click();
-const torso = page.locator('.cut-part', { has: page.getByRole('button', { name: 'Paint Torso' }) });
-const torsoSize = await torso.locator('.cut-size').textContent();
-const [left, top] = [cutCanvas.x + cutCanvas.width * 0.25, cutCanvas.y + cutCanvas.height * 0.08];
-const [right, bottom] = [
-  cutCanvas.x + cutCanvas.width * 0.75,
-  cutCanvas.y + cutCanvas.height * 0.3,
-];
-await page.mouse.move(left, top);
-await page.mouse.down();
-for (const [x, y] of [
-  [right, top],
-  [right, bottom],
-  [left, bottom],
-]) {
-  await page.mouse.move(x, y, { steps: 4 });
-}
-await page.mouse.up();
-await page.waitForTimeout(150);
-check(
-  parseInt(await torso.locator('.cut-size').textContent(), 10) > parseInt(torsoSize, 10) + 100,
-  'a lasso round the head gives what it holds to the part picked',
-);
-await page.getByRole('button', { name: 'Paint Head' }).focus();
+await page.getByRole('button', { name: 'Pick Head' }).focus();
 await page.keyboard.press('Enter');
 check(
-  (await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))) === 'Paint Head',
+  (await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))) === 'Pick Head',
   'the keys stay on the control just used in the parts list',
 );
-await page.keyboard.press('Escape');
+await poseBar.getByRole('button', { name: 'Cancel', exact: true }).click();
 check(
-  (await page.locator('.sheet .ask-question').count()) === 1,
-  'closing the cut window on corrections asks first',
+  (await poseBar.locator('.ask-question').count()) === 1,
+  'giving up the cut on corrections asks first',
 );
 await page.getByRole('button', { name: 'Go on cutting', exact: true }).click();
 check((await page.locator('.cut-part').count()) === 13, 'and Go on cutting goes on with them');
-await page.getByRole('button', { name: 'Guess again' }).click();
+await poseBar.getByRole('button', { name: 'Guess again' }).click();
 check((await head.locator('.cut-size').textContent()) === headSize, 'Guess again starts over');
-await page.locator('.sheet').getByRole('button', { name: 'Cut into 13 parts' }).click();
+await poseBar.getByRole('button', { name: 'Cut into 13 parts' }).click();
 await page.waitForTimeout(300);
 check(
   (await page.locator('.layer-row', { hasText: 'Body' }).locator('.badge').textContent()) ===
@@ -220,8 +198,8 @@ await page.waitForTimeout(150);
 await poseBar.getByRole('button', { name: 'Edit the cut…' }).click();
 await page.waitForTimeout(300);
 check(
-  (await page.locator('.sheet h3').textContent()).includes('Edit the cut of Front'),
-  'the cut can be edited again',
+  (await poseBar.textContent()).includes('Save the cut'),
+  'the cut can be edited again, on the canvas',
 );
 check(
   (await page.locator('.cut-part.picked input').inputValue()) === 'Foot L',
@@ -230,13 +208,13 @@ check(
 check(
   await page.locator('.cut-part.picked').evaluate((row) => {
     const box = row.getBoundingClientRect();
-    const list = row.closest('.cut-side, [role="list"]').getBoundingClientRect();
+    const panel = row.closest('#inspector').getBoundingClientRect();
 
-    return box.top >= list.top - 1 && box.bottom <= list.bottom + 1;
+    return box.top >= panel.top - 1 && box.bottom <= panel.bottom + 1;
   }),
   'with its row in sight',
 );
-await page.locator('.sheet .btn.primary').click();
+await poseBar.locator('.btn.primary').click();
 await page.waitForTimeout(300);
 check((await page.locator('#pose-part').count()) === 1, 'and the frames stay posed');
 
@@ -266,8 +244,9 @@ await poseBar.getByRole('button', { name: 'More for the pose' }).click();
 await page.getByRole('menuitem', { name: 'Edit the cut…' }).click();
 await page.waitForTimeout(300);
 check(
-  await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-  'on a phone the cut sheet fits the screen',
+  (await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) &&
+    (await poseBar.locator('.btn.primary').boundingBox()).x >= 0,
+  'on a phone the cut’s bar fits the screen, Save the cut first in it',
 );
 await page.screenshot({ path: `${shots}/body-cut-phone.png` });
 

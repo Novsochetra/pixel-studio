@@ -15,6 +15,7 @@ import { onLayersHandle, turnLayersDrag } from './layer-turn.js';
 import { isPosedBody } from '../model/body/body-kind.js';
 import { startOnPart } from './body/part-draw.js';
 import { poseTool } from './body/pose-tool.js';
+import { cutPress } from './body/cut-press.js';
 
 // the colour as it shows: the layer in hand's, or under a clear pixel of it the art's below
 function pick(app, [x, y]) {
@@ -111,6 +112,10 @@ function startPainting(app, point, event) {
 
 export function startTool(app, point, event) {
   const { tool } = app.store.state;
+
+  if (app.store.state.cut) {
+    return cutPress(app, point, event);
+  }
 
   if (tool === 'pin' && event.altKey) {
     restructure(app, 'Remove pin', (draft) =>
